@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+{% block title %}{{ settings.app_name }} — {{ settings.app_tagline }}{% endblock %}
+
+{% block nav_links %}
+<nav style="display:flex;gap:18px;align-items:center" class="desktop-nav">
+  <a href="#about" style="font-size:14px;color:var(--muted)">About</a>
+  <a href="#thesis" style="font-size:14px;color:var(--muted)">Thesis</a>
+  <a href="#process" style="font-size:14px;color:var(--muted)">Process</a>
+  <a href="#fund" style="font-size:14px;color:var(--muted)">Fund</a>
+  {% if settings.feature_syndicate_enabled %}
+  <a href="#syndicate" style="font-size:14px;color:var(--muted)">Syndicate</a>
+  {% endif %}
+  {% if settings.feature_public_portfolio_enabled %}
+  <a href="#portfolio" style="font-size:14px;color:var(--muted)">Portfolio</a>
+  {% endif %}
+  <a href="#contact" style="font-size:14px;color:var(--muted)">Apply</a>
+</nav>
+<a class="btn" href="/login">Login</a>
+<a class="btn primary" href="/register">Join</a>
+{% endblock %}
+
+{% block extra_css %}
+.hero { padding: 64px 0 18px; }
+.heroGrid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 28px; align-items: stretch; }
+.kicker {
+  display: inline-flex; gap: 10px; align-items: center; padding: 8px 10px;
+  border: 1px solid var(--line); background: rgba(255,255,255,.03);
+  border-radius: 999px; color: var(--muted); font-size: 13px; width: fit-content;
+}
+.dot { width: 8px; height: 8px; border-radius: 99px; background: var(--accent2); box-shadow: 0 0 0 6px rgba(45,212,191,.12); }
+h2 { margin: 16px 0 10px; font-size: 44px; line-height: 1.05; letter-spacing: -.02em; }
+.lead { color: var(--muted); font-size: 16px; line-height: 1.65; max-width: 64ch; margin: 0 0 22px; }
+.ctaRow { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.miniRow { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+.miniRow span { display: inline-flex; gap: 8px; align-items: center; }
+.miniRow i {
+  width: 18px; height: 18px; border-radius: 6px;
+  background: rgba(255,255,255,.06); border: 1px solid var(--line);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-style: normal; font-size: 12px; color: rgba(255,255,255,.85);
+}
+.heroCard {
+  padding: 18px; display: flex; flex-direction: column;
+  justify-content: space-between; gap: 14px; position: relative; overflow: hidden;
+}
+.heroCard:before {
+  content: ""; position: absolute; inset: -80px -80px auto auto;
+  width: 220px; height: 220px;
+  background: radial-gradient(circle at 30% 30%, rgba(124,92,255,.45), transparent 60%);
+  transform: rotate(20deg);
+}
+.heroCard h3 { margin: 0 0 4px; font-size: 16px; }
+.heroCard p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.statGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(11,16,32,.35); }
+.stat strong { display: block; font-size: 18px; }
+.stat em { display: block; font-style: normal; color: var(--muted); font-size: 12px; margin-top: 2px; }
+section { padding: 52px 0; }
+.sectionHead {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 18px; margin-bottom: 18px;
+}
+.sectionHead h3 { margin: 0; font-size: 22px; }
+.sectionHead p { margin: 0; color: var(--muted); max-width: 82ch; line-height: 1.6; font-size: 14px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.tile {
+  padding: 18px; border-radius: var(--r); border: 1px solid var(--line);
+  background: rgba(255,255,255,.03); position: relative; overflow: hidden; min-height: 170px;
+}
+.tile b { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; }
+.pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 10px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.04); font-weight: 700; font-size: 13px;
+}
+.tile h4 { margin: 10px 0 8px; font-size: 18px; }
+.tile p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.step { padding: 16px; border-radius: var(--r); border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+.step .num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 12px;
+  background: rgba(124,92,255,.20); border: 1px solid rgba(124,92,255,.35);
+  font-weight: 800; margin-bottom: 10px;
+}
+.step h5 { margin: 0 0 6px; font-size: 16px; }
+.step p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; }
+.panel { padding: 18px; border-radius: var(--r); border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+.bullets { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.75; font-size: 13px; }
+.fee {
+  padding: 18px; border-radius: var(--r);
+  border: 1px solid rgba(124,92,255,.30);
+  background: linear-gradient(135deg, rgba(124,92,255,.22), rgba(45,212,191,.12));
+  position: relative; overflow: hidden;
+}
+.fee h4 { margin: 0 0 8px; font-size: 18px; }
+.fee p { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.price { display: flex; align-items: baseline; gap: 10px; margin: 10px 0 16px; }
+.price strong { font-size: 34px; }
+.price span { color: var(--muted); font-size: 13px; }
+.syndicateGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.deal {
+  padding: 18px; border-radius: var(--r); border: 1px solid var(--line);
+  background: rgba(255,255,255,.03); position: relative; overflow: hidden; min-height: 210px;
+}
+.deal h4 { margin: 10px 0 8px; font-size: 18px; }
+.deal p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.deal .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.tag {
+  display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(11,16,32,.35); color: var(--muted); font-size: 12px;
+}
+.portfolio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.company-card {
+  padding: 16px; border-radius: var(--r); border: 1px solid var(--line);
+  background: rgba(255,255,255,.03); display: flex; flex-direction: column; gap: 10px; min-height: 180px;
+}
+.thumb {
+  height: 44px; width: 44px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(124,92,255,.85), rgba(45,212,191,.60));
+  border: 1px solid rgba(255,255,255,.12);
+}
+.company-card h6 { margin: 0; font-size: 16px; }
+.company-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.fadeUp { opacity: 0; transform: translateY(10px); transition: opacity .6s ease, transform .6s ease; }
+.fadeUp.show { opacity: 1; transform: translateY(0); }
+@media (max-width: 980px) {
+  .heroGrid, .grid2, .steps, .split, .syndicateGrid, .portfolio-grid { grid-template-columns: 1fr; }
+  h2 { font-size: 34px; }
+  .desktop-nav { display: none !important; }
+}
+{% endblock %}
+
+{% block content %}
+<header class="hero">
+  <div class="wrap heroGrid">
+    <div class="fadeUp">
+      <div class="kicker"><span class="dot"></span> {{ settings.thesis_geography }} &bull; disciplined investing</div>
+      <h2>{{ settings.app_description }}</h2>
+      <p class="lead">
+        {{ settings.app_name }} combines a thesis-driven fund and a curated syndicate to support exceptional founders.
+        We focus on governance, diligence, and capital-efficient growth.
+      </p>
+      <div class="ctaRow">
+        <a class="btn primary" href="/register">Request LP Deck</a>
+        {% if settings.feature_syndicate_enabled %}
+        <a class="btn" href="/register">Join Syndicate</a>
+        {% endif %}
+        {% if settings.feature_founder_portal_enabled %}
+        <a class="btn" href="/register">Founder Apply</a>
+        {% endif %}
+      </div>
+      <div class="miniRow">
+        <span><i>&#10003;</i> Fund + syndicate</span>
+        <span><i>&#10003;</i> Memos + data rooms</span>
+        <span><i>&#10003;</i> Operator network</span>
+      </div>
+    </div>
+
+    <aside class="card heroCard fadeUp">
+      <div>
+        <h3>What's different</h3>
+        <p><b>Fund:</b> portfolio construction + long-term thesis.<br/><b>Syndicate:</b> optional deal-by-deal co-investments.</p>
+      </div>
+      <div class="statGrid">
+        <div class="stat"><strong>&mdash;</strong><em>Deals screened</em></div>
+        <div class="stat"><strong>&mdash;</strong><em>Members / LPs</em></div>
+        <div class="stat"><strong>$ &mdash;</strong><em>Capital deployed</em></div>
+      </div>
+      <div><a class="btn" href="#process">Our process &#8595;</a></div>
+    </aside>
+  </div>
+</header>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sectionHead fadeUp">
+      <div>
+        <h3>About {{ settings.app_name }}</h3>
+        <p>We're building a trusted investing platform that connects founders, operators, and investors across Bangladesh and the diaspora.</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="tile fadeUp">
+        <b><span class="pill">1</span> Fund</b>
+        <h4>Institutional discipline</h4>
+        <p>A long-term strategy with portfolio construction, reserves planning, and a repeatable diligence model.</p>
+      </div>
+      <div class="tile fadeUp">
+        <b><span class="pill">2</span> Syndicate</b>
+        <h4>Speed with structure</h4>
+        <p>Members opt in to select deals, guided by memos, data rooms, founder sessions, and clear risk documentation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="thesis">
+  <div class="wrap">
+    <div class="sectionHead fadeUp">
+      <div>
+        <h3>Investment thesis</h3>
+        <p>Our focused approach to finding and backing exceptional founders.</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel fadeUp">
+        <div class="badge">Focus</div>
+        <ul class="bullets">
+          <li>Stage: {{ settings.thesis_stages }}</li>
+          <li>Sectors: {{ settings.thesis_sectors }}</li>
+          <li>Geography: {{ settings.thesis_geography }}</li>
+        </ul>
+      </div>
+      <div class="panel fadeUp">
+        <div class="badge">What we look for</div>
+        <ul class="bullets">
+          <li>Founder-market fit + execution velocity</li>
+          <li>Clear unit economics / path to profitable growth</li>
+          <li>Governance readiness (cap table hygiene, reporting, compliance)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="sectionHead fadeUp">
+      <div>
+        <h3>Deal process</h3>
+        <p>A simple, repeatable workflow that investors trust and founders respect.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step fadeUp">
+        <div class="num">1</div>
+        <h5>Sourcing + screening</h5>
+        <p>High-signal pipeline from partners, operators, and referrals; rubric-based screening.</p>
+      </div>
+      <div class="step fadeUp">
+        <div class="num">2</div>
+        <h5>Diligence + memo</h5>
+        <p>Data room standards, key risks documented, thesis fit, and a short investment memo.</p>
+      </div>
+      <div class="step fadeUp">
+        <div class="num">3</div>
+        <h5>Decision + post-invest</h5>
+        <p>Fund invests per strategy; syndicate members opt-in. Follow-up updates and reporting cadence.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fund">
+  <div class="wrap">
+    <div class="sectionHead fadeUp">
+      <div>
+        <h3>Fund</h3>
+        <p>Institutional-grade fund with transparent terms and governance.</p>
+      </div>
+    </div>
+    <div class="split">
+      <div class="panel fadeUp">
+        <h4 style="margin:0 0 10px">LP value proposition</h4>
+        <ul class="bullets">
+          <li>Portfolio construction with reserves and risk controls</li>
+          <li>Governance-ready diligence and documentation</li>
+          <li>Cross-border founder support via operator network</li>
+          <li>Transparent reporting cadence and updates</li>
+        </ul>
+      </div>
+      <div class="fee fadeUp">
+        <h4>Fund terms</h4>
+        <p>{{ settings.fund_vehicle }}</p>
+        <div class="price">
+          <strong>{{ settings.fund_target_size or '$ —' }}</strong>
+          <span>Target fund size</span>
+        </div>
+        <div class="miniRow" style="margin:0 0 14px">
+          <span><i>$</i> Min: {{ settings.fund_min_commitment or '—' }}</span>
+          <span><i>%</i> Mgmt: {{ settings.fund_mgmt_fee or '—' }}</span>
+          <span><i>+</i> Carry: {{ settings.fund_carry or '—' }}</span>
+        </div>
+        <a class="btn primary" href="/register">Request LP Deck</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if settings.feature_syndicate_enabled %}
+<section id="syndicate">
+  <div class="wrap">
+    <div class="sectionHead fadeUp">
+      <div>
+        <h3>Syndicate</h3>
+        <p>Deal-by-deal opt-in with memos, diligence, and founder sessions.</p>
+      </div>
+    </div>
+    <div class="syndicateGrid">
+      <div class="deal fadeUp">
+        <div class="badge">How the syndicate works</div>
+        <h4>Deal-by-deal, optional co-investment</h4>
+        <p>Each deal includes a memo, diligence highlights, risks, and founder Q&A. Members opt in based on conviction.</p>
+        <div class="row">
+          <span class="tag">Deal memo</span>
+          <span class="tag">Data room</span>
+          <span class="tag">Founder Q&A</span>
+          <span class="tag">Updates</span>
+        </div>
+      </div>
+      <div class="deal fadeUp">
+        <div class="badge">Membership model</div>
+        <h4>Membership + opt-in allocations</h4>
+        <p>Annual membership for access + opt-in per deal. Curated community of operators and investors.</p>
+        <div class="row">
+          <span class="tag">{{ settings.syndicate_annual_fee or '$ — / year' }}</span>
+          <span class="tag">Curated community</span>
+          <span class="tag">Events</span>
+          <span class="tag">Operator network</span>
+        </div>
+        <div style="height:12px"></div>
+        <a class="btn primary" href="/register">Join Syndicate</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if settings.feature_public_portfolio_enabled %}
+<section id="portfolio">
+  <div class="wrap">
+    <div class="sectionHead fadeUp">
+      <div>
+        <h3>Portfolio</h3>
+        <p>Companies we've backed through the fund and syndicate.</p>
+      </div>
+      {% if settings.feature_founder_portal_enabled %}
+      <a class="btn" href="/register">Submit a Startup</a>
+      {% endif %}
+    </div>
+    <div class="portfolio-grid" id="portfolioGrid">
+      <div class="company-card fadeUp" style="text-align:center;justify-content:center">
+        <p>Portfolio companies will appear here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if settings.feature_contact_form_enabled %}
+<section id="contact">
+  <div class="wrap">
+    <div class="sectionHead fadeUp">
+      <div>
+        <h3>Join / Apply</h3>
+        <p>Reach out to us. We'd love to hear from you.</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel fadeUp">
+        <h4 style="margin:0 0 10px">Get in touch</h4>
+        <form id="contactForm" style="display:flex;flex-direction:column;gap:12px">
+          <select id="c_path" required>
+            <option value="" selected disabled>Select: LP / Syndicate / Founder</option>
+            <option value="LP / Investor">LP / Investor</option>
+            <option value="Syndicate Member">Syndicate Member</option>
+            <option value="Founder">Founder</option>
+            <option value="Partner / Sponsor">Partner / Sponsor</option>
+          </select>
+          <input id="c_name" required placeholder="Full name" />
+          <input id="c_email" required type="email" placeholder="Email" />
+          <input id="c_city" placeholder="City / Country" />
+          <input id="c_linkedin" placeholder="LinkedIn or Website (optional)" />
+          <textarea id="c_message" placeholder="Your message..."></textarea>
+          <button class="btn primary" type="submit">Submit</button>
+        </form>
+      </div>
+      <div class="panel fadeUp">
+        {% if settings.compliance_disclaimer %}
+        <div class="badge">Compliance note</div>
+        <p style="margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.6">{{ settings.compliance_disclaimer }}</p>
+        <div style="height:14px"></div>
+        {% endif %}
+        <div class="panel" style="background:rgba(11,16,32,.25)">
+          <div class="badge">Contact</div>
+          <p style="margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.6">
+            {{ settings.brand_contact_email }} &bull; {{ settings.brand_locations }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (!id || id === '#') return;
+    const el = document.querySelector(id);
+    if (!el) return;
+    e.preventDefault();
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('show'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fadeUp').forEach(el => io.observe(el));
+
+const cf = document.getElementById('contactForm');
+if (cf) {
+  cf.addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      await fetch('/api/v1/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          path: document.getElementById('c_path').value,
+          full_name: document.getElementById('c_name').value,
+          email: document.getElementById('c_email').value,
+          city: document.getElementById('c_city').value || null,
+          linkedin_url: document.getElementById('c_linkedin').value || null,
+          message: document.getElementById('c_message').value || null,
+        }),
+      }).then(async r => {
+        if (!r.ok) { const d = await r.json(); throw new Error(d?.error?.message || 'Failed'); }
+        return r.json();
+      });
+      showToast('Submitted! We will be in touch.', 'success');
+      cf.reset();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+}
+
+fetch('/api/v1/public/portfolio').then(r => r.json()).then(companies => {
+  if (!companies.length) return;
+  const grid = document.getElementById('portfolioGrid');
+  if (!grid) return;
+  grid.innerHTML = companies.map(c => `
+    <div class="company-card fadeUp show">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="thumb"></div>
+        <div><div class="badge">${c.sector} &bull; ${c.stage}</div><h6>${c.name}</h6></div>
+      </div>
+      <p>${c.description || ''}</p>
+      <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center">
+        ${c.website ? '<a href="'+c.website+'" target="_blank" style="color:var(--accent);font-size:13px;border-bottom:1px solid var(--line)">Visit</a>' : '<span></span>'}
+        <span class="badge">${c.vehicle}</span>
+      </div>
+    </div>
+  `).join('');
+}).catch(() => {});
+</script>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Login — {{ settings.app_name }}{% endblock %}
+
+{% block nav_links %}
+<a class="btn" href="/register">Register</a>
+{% endblock %}
+
+{% block extra_css %}
+.auth-wrap { max-width: 420px; margin: 80px auto; padding: 0 20px; }
+.auth-card { padding: 28px; }
+.auth-card h2 { margin: 0 0 6px; font-size: 24px; }
+.auth-card .sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+.auth-footer { text-align: center; margin-top: 18px; color: var(--muted); font-size: 13px; }
+.auth-footer a { color: var(--text); border-bottom: 1px solid var(--line); }
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to {{ settings.app_name }}</p>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="you@example.com" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Your password" required />
+      </div>
+      <button class="btn primary" type="submit" style="width:100%; margin-top: 8px;">Sign In</button>
+    </form>
+    <div class="auth-footer">
+      Don't have an account? <a href="/register">Register</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  try {
+    const data = await apiCall('/api/v1/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+    localStorage.setItem('access_token', data.access_token);
+    localStorage.setItem('refresh_token', data.refresh_token);
+    showToast('Login successful!', 'success');
+    setTimeout(() => window.location.href = '/dashboard', 500);
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+});
+</script>
+{% endblock %}
