@@ -57,4 +57,7 @@ class Application(Base):
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     reviewed_by_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("users.id"), nullable=True)
 
-    user: Mapped["User | None"] = relationship(back_populates="applications", foreign_keys=[user_id])  # type: ignore[name-defined] # noqa: F821
+    user: Mapped["User | None"] = relationship(  # type: ignore[name-defined] # noqa: F821
+        back_populates="applications",
+        foreign_keys="[Application.user_id]",
+    )

@@ -39,7 +39,11 @@ class User(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
     last_login: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    applications: Mapped[list["Application"]] = relationship(back_populates="user", lazy="selectin")  # type: ignore[name-defined] # noqa: F821
+    applications: Mapped[list["Application"]] = relationship(  # type: ignore[name-defined] # noqa: F821
+        back_populates="user",
+        lazy="selectin",
+        foreign_keys="[Application.user_id]",
+    )
     deal_optins: Mapped[list["DealOptIn"]] = relationship(back_populates="user", lazy="selectin")  # type: ignore[name-defined] # noqa: F821
 
     def __repr__(self) -> str:
